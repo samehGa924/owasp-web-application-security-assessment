@@ -1,0 +1,29 @@
+name: CI / Report Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify report exists
+        run: |
+          test -f OWASP_Vulnerability_Assessment_Report_Sameh.pdf || { echo "ERROR: Assessment report missing"; exit 1; }
+          echo "Report file present"
+
+      - name: Check for secrets in README
+        run: |
+          if grep -iE 'password|secret|token|api_key|private_key' README.md; then
+            echo "ERROR: Potential secrets found in documentation"
+            exit 1
+          fi
+          echo "No secrets found in documentation"
